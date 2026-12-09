@@ -8,7 +8,7 @@
 > **Stack:** Python · Streamlit · Sentence Transformers · Supabase · pgvector  
 > **Funcionalidad:** embeddings, separación de servicios y búsqueda semántica; necesita configuración externa de Supabase.  
 > **Código principal:** `core/embeddings.py`, `services/song_service.py`, `repositories/` y `tests/`.  
-> **Pruebas:** ejecución no verificada.
+> **Pruebas:** [5 pruebas unitarias del servicio de búsqueda](#pruebas-de-búsqueda) verificadas con dependencias simuladas.
 
 > Aplicación de búsqueda semántica de música desarrollada con Python, Streamlit, Sentence Transformers, PostgreSQL, Supabase y pgvector.
 
@@ -153,6 +153,16 @@ python -m scripts.test_supabase
 
 `insertar_canciones` agrega las canciones de ejemplo cada vez que se ejecuta. `actualizar_vector` regenera y almacena el embedding de Rain Sounds. Ejecútalos únicamente cuando quieras realizar esas operaciones de escritura.
 
+## Pruebas de búsqueda
+
+Con el entorno virtual activo y las dependencias instaladas, ejecuta desde la raíz del repositorio:
+
+~~~sh
+python -m unittest discover -s tests -v
+~~~
+
+Las [cinco pruebas del servicio](tests/test_song_service.py) evalúan el umbral de relevancia, el orden y límite de resultados, la normalización de porcentajes, las puntuaciones inválidas y las consultas vacías. Usan dobles de prueba para el codificador y el repositorio. Así se puede comprobar la lógica de filtrado sin descargar el modelo ni consultar la base remota.
+
 ## 🔎 Búsqueda semántica y embeddings
 
 La consulta se convierte en un embedding de **384 dimensiones** mediante `all-MiniLM-L6-v2`.
@@ -205,5 +215,4 @@ Desarrollador Full Stack con enfoque en backend
 
 ## Requisitos y limitaciones
 
-El proyecto contiene Streamlit, Sentence Transformers, Supabase, servicios/repositorios separados y pruebas de servicio. Para ejecutar la búsqueda se requiere que la tabla y la función RPC `buscar_canciones()` existan previamente en Supabase; el repositorio no incluye una migración para crearlas. La ejecución de pruebas y consultas remotas no está documentada.
-
+El proyecto contiene Streamlit, Sentence Transformers, Supabase, servicios/repositorios separados y pruebas de servicio. Para ejecutar la búsqueda se requiere que la tabla y la función RPC `buscar_canciones()` existan previamente en Supabase; el repositorio no incluye una migración para crearlas. Las pruebas unitarias cubren el filtrado local. La conexión al servicio remoto se verifica por separado.
